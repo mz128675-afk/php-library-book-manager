@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Book Manager — Add, issue and return books</title>
+<meta name="description" content="Library Book Manager: add, edit, delete and search books, issue them to readers and track due dates. Built with HTML, CSS, Bootstrap, PHP and MySQL.">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   Library Book Manager — custom styles (on top of Bootstrap 5)
+   Palette: deep navy #0F2340, warm orange #E85D04,
+   page background soft cream #FBF7F1, white cards.
+   Book titles use Merriweather (serif); everything else Inter.
+   ============================================================ */
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background-color: #FBF7F1;
+  color: #1E293B;
+}
+
+/* ---------- Top bar ---------- */
+.navbar {
+  background-color: #0F2340;
+}
+.navbar-brand {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: #E85D04;
+  color: #fff;
+}
+.navbar-text {
+  color: #B9C9E2 !important;
+  font-size: 0.85rem;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  background: linear-gradient(120deg, #0F2340 0%, #9A3412 100%);
+  color: #fff;
+  padding: 2.25rem 0;
+  margin-bottom: 1.5rem;
+}
+.hero-title {
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.hero-sub {
+  margin: 0.35rem 0 0;
+  color: #FDE8D7;
+  font-size: 1rem;
+}
+.btn-add {
+  font-weight: 700;
+  padding: 0.65rem 1.25rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+}
+.btn-add .plus {
+  font-size: 1.05rem;
+  line-height: 1;
+  margin-right: 0.2rem;
+}
+.btn-primary {
+  background-color: #E85D04;
+  border-color: #E85D04;
+}
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: #C2410C;
+  border-color: #C2410C;
+}
+.btn-outline-primary {
+  color: #C2410C;
+  border-color: #C2410C;
+}
+.btn-outline-primary:hover {
+  background-color: #C2410C;
+  border-color: #C2410C;
+  color: #fff;
+}
+
+/* ---------- Stat cards ---------- */
+.stats-row {
+  margin-bottom: 1.5rem;
+}
+.stat-card {
+  background: #fff;
+  border: 1px solid #F1E3D3;
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  box-shadow: 0 1px 3px rgba(15, 35, 64, 0.06);
+  height: 100%;
+}
+.stat-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748B;
+}
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #0F2340;
+  line-height: 1.2;
+  margin-top: 0.15rem;
+}
+.stat-value-available {
+  color: #15803D;
+}
+.stat-value-issued {
+  color: #B45309;
+}
+.stat-note {
+  font-size: 0.85rem;
+  color: #64748B;
+  margin-top: 0.15rem;
+}
+.stat-note-overdue {
+  color: #B91C1C;
+  font-weight: 600;
+}
+
+/* ---------- Books card / toolbar ---------- */
+.records-card {
+  border: 1px solid #F1E3D3;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(15, 35, 64, 0.06);
+}
+.toolbar {
+  margin-bottom: 1.25rem;
+}
+.toolbar .form-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748B;
+}
+.records-count {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+  color: #64748B;
+}
+
+/* ---------- Books table ---------- */
+.books-table {
+  margin-bottom: 0;
+  vertical-align: middle;
+}
+.books-table thead th {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748B;
+  border-bottom: 2px solid #F1E3D3;
+  white-space: nowrap;
+}
+.books-table tbody td {
+  border-bottom: 1px solid #F5EBDD;
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+}
+.book-title {
+  font-family: 'Merriweather', Georgia, serif;
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: #0F2340;
+}
+.book-isbn {
+  font-size: 0.8rem;
+  color: #94A3B8;
+  white-space: nowrap;
+}
+.book-author {
+  font-weight: 500;
+}
+.book-year {
+  color: #64748B;
+  white-space: nowrap;
+}
+
+/* Category badges */
+.badge-programming { background-color: #0F766E; color: #fff; }
+.badge-web         { background-color: #2563EB; color: #fff; }
+.badge-databases   { background-color: #7C3AED; color: #fff; }
+.badge-cs          { background-color: #0F2340; color: #fff; }
+.badge-fiction     { background-color: #DB2777; color: #fff; }
+.badge-other       { background-color: #64748B; color: #fff; }
+
+/* Status badges */
+.badge-available { background-color: #DCFCE7; color: #166534; }
+.badge-issued    { background-color: #FEF3C7; color: #92400E; }
+.badge-overdue   { background-color: #FEE2E2; color: #991B1B; }
+.status-detail {
+  display: block;
+  font-size: 0.82rem;
+  color: #64748B;
+  margin-top: 0.25rem;
+  white-space: nowrap;
+}
+.status-detail-overdue {
+  color: #B91C1C;
+  font-weight: 600;
+}
+
+/* Row actions */
+.book-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.book-actions form {
+  margin: 0;
+}
+
+/* ---------- Empty state ---------- */
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+}
+.empty-title {
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0F2340;
+  margin-bottom: 0.35rem;
+}
+.empty-text {
+  color: #64748B;
+  margin-bottom: 0;
+}
+
+/* ---------- Modal form ---------- */
+.modal-content {
+  border-radius: 14px;
+  border: none;
+}
+.modal-header {
+  border-bottom: 1px solid #F1E3D3;
+}
+.modal-title {
+  font-family: 'Merriweather', Georgia, serif;
+  font-weight: 900;
+  color: #0F2340;
+}
+.modal-footer {
+  border-top: 1px solid #F1E3D3;
+}
+.form-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.field-hint {
+  font-size: 0.82rem;
+  color: #94A3B8;
+  margin-top: 0.25rem;
+}
+
+/* ---------- Footer ---------- */
+.page-footer {
+  margin-top: 1.5rem;
+  font-size: 0.85rem;
+  color: #94A3B8;
+  text-align: center;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 575.98px) {
+  .hero-title {
+    font-size: 1.6rem;
+  }
+  .book-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ================= Top bar ================= -->
+<nav class="navbar navbar-dark">
+  <div class="container">
+    <a class="navbar-brand" href="#">
+      <span class="brand-mark">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </span>
+      Library Book Manager
+    </a>
+    <span class="navbar-text d-none d-sm-block">PHP &middot; MySQL &middot; Project #29</span>
+  </div>
+</nav>
+
+<!-- ================= Hero ================= -->
+<header class="hero">
+  <div class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+    <div>
+      <h1 class="hero-title">My Library</h1>
+      <p class="hero-sub">Every book on the shelf — who has it, and when it is due back. Stored in a MySQL database.</p>
+    </div>
+    <button type="button" class="btn btn-light btn-add" data-bs-toggle="modal" data-bs-target="#bookModal" data-mode="add">
+      <span class="plus">+</span> Add a Book
+    </button>
+  </div>
+</header>
+
+<main class="container pb-5">
+
+  <div id="flashArea"></div>
+
+  <!-- ================= Stats ================= -->
+  <section class="row g-3 stats-row" aria-label="Overview">
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-label">Total Books</div>
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-note">in the library</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-label">Available</div>
+        <div class="stat-value stat-value-available" id="statAvailable">0</div>
+        <div class="stat-note">on the shelf, ready to issue</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-label">Issued</div>
+        <div class="stat-value stat-value-issued" id="statIssued">0</div>
+        <div class="stat-note" id="statIssuedNote">out with readers, none overdue</div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card">
+        <div class="stat-label">Categories</div>
+        <div class="stat-value" id="statCategories">0</div>
+        <div class="stat-note">of 6 in use</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Books card ================= -->
+  <section class="card records-card">
+    <div class="card-body">
+
+      <!-- Search + filters -->
+      <form id="toolbarForm" class="row g-2 align-items-end toolbar">
+        <div class="col-12 col-md-4">
+          <label for="q" class="form-label">Search</label>
+          <input type="search" class="form-control" id="q" placeholder="Search title, author, ISBN or borrower&hellip;">
+        </div>
+        <div class="col-6 col-md-2">
+          <label for="categoryFilter" class="form-label">Category</label>
+          <select class="form-select" id="categoryFilter">
+            <option value="">All categories</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label for="statusFilter" class="form-label">Status</label>
+          <select class="form-select" id="statusFilter">
+            <option value="">All statuses</option>
+            <option value="available">Available</option>
+            <option value="issued">Issued</option>
+            <option value="overdue">Overdue</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label for="sortFilter" class="form-label">Sort by</label>
+          <select class="form-select" id="sortFilter">
+            <option value="title">Title A–Z</option>
+            <option value="author">Author A–Z</option>
+            <option value="newest">Newest first</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2 d-flex align-items-end gap-2">
+          <button type="submit" class="btn btn-primary flex-fill">Search</button>
+          <button type="button" class="btn btn-outline-secondary" id="clearFilters" style="display:none">Clear</button>
+        </div>
+      </form>
+
+      <div id="booksArea"></div>
+
+      <p class="records-count" id="recordsCount"></p>
+
+    </div>
+  </section>
+
+  <footer class="page-footer">
+    Built with HTML &middot; CSS &middot; Bootstrap &middot; PHP &middot; MySQL &mdash; Project #29 in the GitHub portfolio.
+    Books are stored in the <code>library_books</code> database.
+    <br><em>Static demo for GitHub Pages — same design and sample books; changes are saved in your browser (localStorage). The full PHP + MySQL system runs on XAMPP.</em>
+  </footer>
+</main>
+
+<!-- ================= Add / Edit modal ================= -->
+<div class="modal fade" id="bookModal" tabindex="-1" aria-labelledby="bookModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <form id="bookForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="bookModalLabel">Add a Book</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="fieldId" value="">
+          <div class="mb-3">
+            <label for="fieldTitle" class="form-label">Title *</label>
+            <input type="text" class="form-control" id="fieldTitle" placeholder="e.g. Clean Code" maxlength="150" required>
+            <div class="invalid-feedback" id="errorTitle"></div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="fieldAuthor" class="form-label">Author *</label>
+              <input type="text" class="form-control" id="fieldAuthor" placeholder="e.g. Robert C. Martin" maxlength="100" required>
+              <div class="invalid-feedback" id="errorAuthor"></div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="fieldIsbn" class="form-label">ISBN</label>
+              <input type="text" class="form-control" id="fieldIsbn" placeholder="e.g. 978-0132350884" maxlength="17">
+              <div class="invalid-feedback" id="errorIsbn"></div>
+              <div class="field-hint">Optional — ISBN-10 or ISBN-13, must be unique.</div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label for="fieldCategory" class="form-label">Category *</label>
+              <select class="form-select" id="fieldCategory" required>
+                <option value="">Select category</option>
+              </select>
+              <div class="invalid-feedback" id="errorCategory"></div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="fieldYear" class="form-label">Published Year *</label>
+              <input type="number" class="form-control" id="fieldYear" placeholder="e.g. 2008" min="1900" required>
+              <div class="invalid-feedback" id="errorYear"></div>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="fieldStatus" class="form-label">Status *</label>
+              <select class="form-select" id="fieldStatus" required>
+                <option value="available">Available</option>
+                <option value="issued">Issued</option>
+              </select>
+              <div class="invalid-feedback" id="errorStatus"></div>
+            </div>
+          </div>
+          <div class="row" id="issuedFields" style="display:none">
+            <div class="col-md-6 mb-3">
+              <label for="fieldIssuedTo" class="form-label">Issued To *</label>
+              <input type="text" class="form-control" id="fieldIssuedTo" placeholder="e.g. Ahmed Raza" maxlength="100">
+              <div class="invalid-feedback" id="errorIssuedTo"></div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="fieldDueDate" class="form-label">Due Date *</label>
+              <input type="date" class="form-control" id="fieldDueDate">
+              <div class="invalid-feedback" id="errorDueDate"></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="bookSubmitBtn">Add Book</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Issue modal ================= -->
+<div class="modal fade" id="issueModal" tabindex="-1" aria-labelledby="issueModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="issueForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="issueModalLabel">Issue Book</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="issueId" value="">
+          <p class="mb-3">Lending <strong id="issueTitle"></strong> — who is taking it, and when is it due back?</p>
+          <div class="mb-3">
+            <label for="issueIssuedTo" class="form-label">Issued To *</label>
+            <input type="text" class="form-control" id="issueIssuedTo" placeholder="e.g. Ahmed Raza" maxlength="100" required>
+            <div class="invalid-feedback" id="errorIssueIssuedTo"></div>
+          </div>
+          <div class="mb-1">
+            <label for="issueDueDate" class="form-label">Due Date *</label>
+            <input type="date" class="form-control" id="issueDueDate" required>
+            <div class="invalid-feedback" id="errorIssueDueDate"></div>
+            <div class="field-hint">Defaults to 14 days from today.</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Issue Book</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Delete confirm modal ================= -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <form id="deleteForm">
+        <div class="modal-header">
+          <h5 class="modal-title" id="deleteModalLabel">Delete book?</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="deleteId" value="">
+          <p class="mb-0">This will permanently delete <strong id="deleteTitle"></strong> from your library. This cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+
+// ============================================================
+// Library Book Manager — static demo (GitHub Pages version)
+//
+// GitHub Pages cannot run PHP or MySQL, so this demo keeps
+// the exact same design, sample books, features and
+// validation as the PHP version, but stores the books in
+// the browser with localStorage instead of MySQL.
+// ============================================================
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'libraryBookManagerDemo.v1';
+  var CATEGORIES = ['Programming', 'Web Development', 'Databases', 'Computer Science', 'Fiction', 'Other'];
+  var BADGE_CLASS = {
+    'Programming': 'badge-programming',
+    'Web Development': 'badge-web',
+    'Databases': 'badge-databases',
+    'Computer Science': 'badge-cs',
+    'Fiction': 'badge-fiction',
+    'Other': 'badge-other'
+  };
+
+  // The same 8 sample books as database/schema.sql.
+  var SAMPLE_BOOKS = [
+    { id: 1, title: 'Introduction to Computer Theory', author: 'Daniel I. A. Cohen', isbn: '978-0471137726', category: 'Computer Science', published_year: 1996, status: 'available', issued_to: null, due_date: null },
+    { id: 2, title: 'Database System Concepts', author: 'Abraham Silberschatz', isbn: '978-0073523323', category: 'Databases', published_year: 2020, status: 'issued', issued_to: 'Ahmed Raza', due_date: '2026-12-20' },
+    { id: 3, title: 'Clean Code', author: 'Robert C. Martin', isbn: '978-0132350884', category: 'Programming', published_year: 2008, status: 'available', issued_to: null, due_date: null },
+    { id: 4, title: 'Python Crash Course', author: 'Eric Matthes', isbn: '978-1718502703', category: 'Programming', published_year: 2023, status: 'issued', issued_to: 'Fatima Noor', due_date: '2026-12-10' },
+    { id: 5, title: 'Eloquent JavaScript', author: 'Marijn Haverbeke', isbn: '978-1593279509', category: 'Web Development', published_year: 2018, status: 'available', issued_to: null, due_date: null },
+    { id: 6, title: 'Learning PHP, MySQL & JavaScript', author: 'Robin Nixon', isbn: '978-1492093824', category: 'Web Development', published_year: 2021, status: 'available', issued_to: null, due_date: null },
+    { id: 7, title: 'Operating System Concepts', author: 'Abraham Silberschatz', isbn: '978-1119800361', category: 'Computer Science', published_year: 2018, status: 'issued', issued_to: 'Usman Ali', due_date: '2026-12-28' },
+    { id: 8, title: 'Introduction to Algorithms', author: 'Thomas H. Cormen', isbn: '978-0262046305', category: 'Computer Science', published_year: 2022, status: 'available', issued_to: null, due_date: null }
+  ];
+
+  // ---------- Storage ----------
+  function loadBooks() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        saveBooks(SAMPLE_BOOKS);
+        return SAMPLE_BOOKS.slice();
+      }
+      var parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        return SAMPLE_BOOKS.slice();
+      }
+      return parsed;
+    } catch (err) {
+      return SAMPLE_BOOKS.slice();
+    }
+  }
+
+  function saveBooks(books) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+    } catch (err) {
+      // Storage full/blocked — the demo still works for this visit.
+    }
+  }
+
+  var books = loadBooks();
+
+  // ---------- Helpers (same rules as includes/config.php) ----------
+  function today() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function isOverdue(book) {
+    return book.status === 'issued' && !!book.due_date && book.due_date < today();
+  }
+
+  function isValidDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return false;
+    }
+    var parts = value.split('-');
+    var date = new Date(Date.UTC(+parts[0], +parts[1] - 1, +parts[2]));
+    return date.getUTCFullYear() === +parts[0]
+      && date.getUTCMonth() === +parts[1] - 1
+      && date.getUTCDate() === +parts[2];
+  }
+
+  function isValidIsbn(isbn) {
+    var compact = isbn.replace(/[-\s]/g, '').toUpperCase();
+    if (compact.length === 13) {
+      return /^\d{13}$/.test(compact);
+    }
+    if (compact.length === 10) {
+      return /^\d{9}[\dX]$/.test(compact);
+    }
+    return false;
+  }
+
+  function formatDate(value) {
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var parts = value.split('-');
+    return parts[2] + ' ' + months[+parts[1] - 1] + ' ' + parts[0];
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // Same validation as validateBook() in the PHP version.
+  function validateBook(data, excludeId) {
+    var errors = {};
+    var maxYear = new Date().getFullYear() + 1;
+
+    if (data.title === '') { errors.title = 'Title is required.'; }
+    else if (data.title.length < 3) { errors.title = 'Title must be at least 3 characters.'; }
+    else if (data.title.length > 150) { errors.title = 'Title must be 150 characters or less.'; }
+
+    if (data.author === '') { errors.author = 'Author name is required.'; }
+    else if (data.author.length < 3) { errors.author = 'Author name must be at least 3 characters.'; }
+    else if (data.author.length > 100) { errors.author = 'Author name must be 100 characters or less.'; }
+
+    if (data.isbn !== '' && !isValidIsbn(data.isbn)) {
+      errors.isbn = 'ISBN must be a valid ISBN-10 or ISBN-13 (digits and hyphens, e.g. 978-0132350884).';
+    } else if (data.isbn !== '' && books.some(function (b) {
+      return b.isbn === data.isbn && b.id !== excludeId;
+    })) {
+      errors.isbn = 'A book with this ISBN already exists in the library.';
+    }
+
+    if (data.category === '') { errors.category = 'Please select a category.'; }
+    else if (CATEGORIES.indexOf(data.category) === -1) {
+      errors.category = 'Invalid category. Choose one of the 6 categories.';
+    }
+
+    if (data.published_year === '') { errors.published_year = 'Published year is required.'; }
+    else if (!/^\d+$/.test(data.published_year) || +data.published_year < 1900 || +data.published_year > maxYear) {
+      errors.published_year = 'Published year must be a year between 1900 and ' + maxYear + '.';
+    }
+
+    if (data.status === 'issued') {
+      if (data.issued_to === '') { errors.issued_to = 'Issued to is required when the book is issued.'; }
+      else if (data.issued_to.length < 3) { errors.issued_to = 'Issued to must be at least 3 characters.'; }
+      else if (data.issued_to.length > 100) { errors.issued_to = 'Issued to must be 100 characters or less.'; }
+
+      if (data.due_date === '') { errors.due_date = 'Due date is required when the book is issued.'; }
+      else if (!isValidDate(data.due_date)) { errors.due_date = 'Due date must be a real date.'; }
+    }
+
+    return errors;
+  }
+
+  // Same validation as validateIssue() in the PHP version.
+  function validateIssue(data) {
+    var errors = {};
+    if (data.issued_to === '') { errors.issued_to = 'Issued to is required — who is taking this book?'; }
+    else if (data.issued_to.length < 3) { errors.issued_to = 'Issued to must be at least 3 characters.'; }
+    else if (data.issued_to.length > 100) { errors.issued_to = 'Issued to must be 100 characters or less.'; }
+
+    if (data.due_date === '') { errors.due_date = 'Due date is required.'; }
+    else if (!isValidDate(data.due_date)) { errors.due_date = 'Due date must be a real date.'; }
+    else if (data.due_date < today()) { errors.due_date = 'Due date cannot be in the past.'; }
+
+    return errors;
+  }
+
+  // ---------- Page elements ----------
+  var searchInput = document.getElementById('q');
+  var categoryFilter = document.getElementById('categoryFilter');
+  var statusFilter = document.getElementById('statusFilter');
+  var sortFilter = document.getElementById('sortFilter');
+  var clearButton = document.getElementById('clearFilters');
+  var booksArea = document.getElementById('booksArea');
+  var recordsCount = document.getElementById('recordsCount');
+  var flashArea = document.getElementById('flashArea');
+
+  CATEGORIES.forEach(function (category) {
+    var option = document.createElement('option');
+    option.value = category;
+    option.textContent = category;
+    categoryFilter.appendChild(option);
+    var formOption = document.createElement('option');
+    formOption.value = category;
+    formOption.textContent = category;
+    document.getElementById('fieldCategory').appendChild(formOption);
+  });
+  document.getElementById('fieldYear').max = new Date().getFullYear() + 1;
+
+  function showFlash(type, message) {
+    flashArea.innerHTML =
+      '<div class="alert alert-' + type + ' alert-dismissible fade show mt-4" role="alert">'
+      + escapeHtml(message)
+      + '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>'
+      + '</div>';
+  }
+
+  function hasFilters() {
+    return searchInput.value.trim() !== ''
+      || categoryFilter.value !== ''
+      || statusFilter.value !== ''
+      || sortFilter.value !== 'title';
+  }
+
+  function visibleBooks() {
+    var query = searchInput.value.trim().toLowerCase();
+    var list = books.filter(function (book) {
+      if (query !== '') {
+        var haystack = [book.title, book.author, book.isbn || '', book.issued_to || '']
+          .join(' ').toLowerCase();
+        if (haystack.indexOf(query) === -1) { return false; }
+      }
+      if (categoryFilter.value !== '' && book.category !== categoryFilter.value) { return false; }
+      if (statusFilter.value === 'available' && book.status !== 'available') { return false; }
+      if (statusFilter.value === 'issued' && book.status !== 'issued') { return false; }
+      if (statusFilter.value === 'overdue' && !isOverdue(book)) { return false; }
+      return true;
+    });
+    list.sort(function (a, b) {
+      if (sortFilter.value === 'author') {
+        return a.author.localeCompare(b.author) || a.title.localeCompare(b.title);
+      }
+      if (sortFilter.value === 'newest') {
+        return b.id - a.id;
+      }
+      return a.title.localeCompare(b.title);
+    });
+    return list;
+  }
+
+  function statusCell(book) {
+    if (book.status === 'available') {
+      return '<span class="badge badge-available">Available</span>';
+    }
+    var detail = escapeHtml(book.issued_to) + ' &middot; due ' + formatDate(book.due_date);
+    if (isOverdue(book)) {
+      return '<span class="badge badge-overdue">Overdue</span>'
+        + '<span class="status-detail status-detail-overdue">' + detail + '</span>';
+    }
+    return '<span class="badge badge-issued">Issued</span>'
+      + '<span class="status-detail">' + detail + '</span>';
+  }
+
+  function render() {
+    // Stats (always about ALL books, like the PHP version).
+    var available = books.filter(function (b) { return b.status === 'available'; }).length;
+    var issued = books.filter(function (b) { return b.status === 'issued'; }).length;
+    var overdue = books.filter(isOverdue).length;
+    var categories = {};
+    books.forEach(function (b) { categories[b.category] = true; });
+
+    document.getElementById('statTotal').textContent = books.length;
+    document.getElementById('statAvailable').textContent = available;
+    document.getElementById('statIssued').textContent = issued;
+    document.getElementById('statCategories').textContent = Object.keys(categories).length;
+    var note = document.getElementById('statIssuedNote');
+    if (overdue > 0) {
+      note.textContent = overdue + ' overdue — chase it up!';
+      note.classList.add('stat-note-overdue');
+    } else {
+      note.textContent = 'out with readers, none overdue';
+      note.classList.remove('stat-note-overdue');
+    }
+
+    clearButton.style.display = hasFilters() ? '' : 'none';
+
+    var list = visibleBooks();
+    if (list.length === 0) {
+      booksArea.innerHTML =
+        '<div class="empty-state"><p class="empty-title">No books found</p>'
+        + (hasFilters()
+          ? '<p class="empty-text">Nothing matches your search. <a href="#" id="emptyClear">Clear the filters</a> to see all books.</p>'
+          : '<p class="empty-text">The library is empty. Click <strong>Add a Book</strong> to put the first one on the shelf.</p>')
+        + '</div>';
+      var emptyClear = document.getElementById('emptyClear');
+      if (emptyClear) {
+        emptyClear.addEventListener('click', function (event) {
+          event.preventDefault();
+          clearFilters();
+        });
+      }
+    } else {
+      var rows = list.map(function (book) {
+        var actionButton = book.status === 'available'
+          ? '<button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#issueModal" data-id="' + book.id + '" data-title="' + escapeHtml(book.title) + '">Issue</button>'
+          : '<button type="button" class="btn btn-sm btn-success btn-return" data-id="' + book.id + '">Return</button>';
+        return '<tr>'
+          + '<td><span class="book-title">' + escapeHtml(book.title) + '</span>'
+          + (book.isbn ? '<span class="book-isbn d-block">ISBN ' + escapeHtml(book.isbn) + '</span>' : '')
+          + '</td>'
+          + '<td class="book-author">' + escapeHtml(book.author) + '</td>'
+          + '<td><span class="badge ' + (BADGE_CLASS[book.category] || 'badge-other') + '">' + escapeHtml(book.category) + '</span></td>'
+          + '<td class="book-year">' + book.published_year + '</td>'
+          + '<td>' + statusCell(book) + '</td>'
+          + '<td><div class="book-actions">'
+          + actionButton
+          + '<button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#bookModal" data-mode="edit" data-id="' + book.id + '">Edit</button>'
+          + '<button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal" data-id="' + book.id + '" data-title="' + escapeHtml(book.title) + '">Delete</button>'
+          + '</div></td></tr>';
+      }).join('');
+      booksArea.innerHTML =
+        '<div class="table-responsive"><table class="table books-table"><thead><tr>'
+        + '<th scope="col">Book</th><th scope="col">Author</th><th scope="col">Category</th>'
+        + '<th scope="col">Year</th><th scope="col">Status</th><th scope="col" class="text-end">Actions</th>'
+        + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+
+      booksArea.querySelectorAll('.btn-return').forEach(function (button) {
+        button.addEventListener('click', function () {
+          returnBook(+button.getAttribute('data-id'));
+        });
+      });
+    }
+
+    recordsCount.textContent = 'Showing ' + list.length + ' of ' + books.length
+      + ' book' + (books.length === 1 ? '' : 's')
+      + (hasFilters() ? ' matching your search' : '');
+  }
+
+  function clearFilters() {
+    searchInput.value = '';
+    categoryFilter.value = '';
+    statusFilter.value = '';
+    sortFilter.value = 'title';
+    render();
+  }
+
+  // Live filtering (the PHP version submits the same filters
+  // through the address bar; here they apply as you type).
+  document.getElementById('toolbarForm').addEventListener('submit', function (event) {
+    event.preventDefault();
+    render();
+  });
+  [searchInput, categoryFilter, statusFilter, sortFilter].forEach(function (control) {
+    control.addEventListener('input', render);
+    control.addEventListener('change', render);
+  });
+  clearButton.addEventListener('click', clearFilters);
+
+  // ---------- Add / Edit ----------
+  var bookModal = document.getElementById('bookModal');
+  var bookForm = document.getElementById('bookForm');
+  var statusSelect = document.getElementById('fieldStatus');
+  var issuedFields = document.getElementById('issuedFields');
+  var FIELD_ERRORS = {
+    title: ['fieldTitle', 'errorTitle'],
+    author: ['fieldAuthor', 'errorAuthor'],
+    isbn: ['fieldIsbn', 'errorIsbn'],
+    category: ['fieldCategory', 'errorCategory'],
+    published_year: ['fieldYear', 'errorYear'],
+    status: ['fieldStatus', 'errorStatus'],
+    issued_to: ['fieldIssuedTo', 'errorIssuedTo'],
+    due_date: ['fieldDueDate', 'errorDueDate']
+  };
+
+  function syncIssuedFields() {
+    issuedFields.style.display = statusSelect.value === 'issued' ? '' : 'none';
+  }
+  statusSelect.addEventListener('change', syncIssuedFields);
+
+  function clearErrors(map) {
+    Object.keys(map).forEach(function (key) {
+      document.getElementById(map[key][0]).classList.remove('is-invalid');
+      document.getElementById(map[key][1]).textContent = '';
+    });
+  }
+
+  function showErrors(map, errors) {
+    clearErrors(map);
+    Object.keys(errors).forEach(function (key) {
+      if (!map[key]) { return; }
+      document.getElementById(map[key][0]).classList.add('is-invalid');
+      document.getElementById(map[key][1]).textContent = errors[key];
+    });
+  }
+
+  bookModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    if (!button) { return; }
+    clearErrors(FIELD_ERRORS);
+    if (button.getAttribute('data-mode') === 'edit') {
+      var book = books.filter(function (b) { return b.id === +button.getAttribute('data-id'); })[0];
+      if (!book) { return; }
+      document.getElementById('bookModalLabel').textContent = 'Edit Book';
+      document.getElementById('bookSubmitBtn').textContent = 'Save Changes';
+      document.getElementById('fieldId').value = book.id;
+      document.getElementById('fieldTitle').value = book.title;
+      document.getElementById('fieldAuthor').value = book.author;
+      document.getElementById('fieldIsbn').value = book.isbn || '';
+      document.getElementById('fieldCategory').value = book.category;
+      document.getElementById('fieldYear').value = book.published_year;
+      statusSelect.value = book.status;
+      document.getElementById('fieldIssuedTo').value = book.issued_to || '';
+      document.getElementById('fieldDueDate').value = book.due_date || '';
+    } else {
+      document.getElementById('bookModalLabel').textContent = 'Add a Book';
+      document.getElementById('bookSubmitBtn').textContent = 'Add Book';
+      bookForm.reset();
+      document.getElementById('fieldId').value = '';
+      statusSelect.value = 'available';
+    }
+    syncIssuedFields();
+  });
+
+  bookForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var id = document.getElementById('fieldId').value;
+    var data = {
+      title: document.getElementById('fieldTitle').value.trim(),
+      author: document.getElementById('fieldAuthor').value.trim(),
+      isbn: document.getElementById('fieldIsbn').value.trim(),
+      category: document.getElementById('fieldCategory').value,
+      published_year: document.getElementById('fieldYear').value.trim(),
+      status: statusSelect.value,
+      issued_to: document.getElementById('fieldIssuedTo').value.trim(),
+      due_date: document.getElementById('fieldDueDate').value
+    };
+    var errors = validateBook(data, id === '' ? null : +id);
+    if (Object.keys(errors).length > 0) {
+      showErrors(FIELD_ERRORS, errors);
+      return;
+    }
+    var clean = {
+      title: data.title,
+      author: data.author,
+      isbn: data.isbn === '' ? null : data.isbn,
+      category: data.category,
+      published_year: +data.published_year,
+      status: data.status,
+      issued_to: data.status === 'issued' ? data.issued_to : null,
+      due_date: data.status === 'issued' ? data.due_date : null
+    };
+    if (id === '') {
+      clean.id = books.reduce(function (max, b) { return Math.max(max, b.id); }, 0) + 1;
+      books.push(clean);
+      showFlash('success', 'Book added successfully: ' + clean.title);
+    } else {
+      var index = books.findIndex(function (b) { return b.id === +id; });
+      if (index === -1) {
+        showFlash('danger', 'Book not found.');
+      } else {
+        clean.id = +id;
+        books[index] = clean;
+        showFlash('success', 'Book updated successfully: ' + clean.title);
+      }
+    }
+    saveBooks(books);
+    render();
+    bootstrap.Modal.getInstance(bookModal).hide();
+  });
+
+  // ---------- Issue ----------
+  var issueModal = document.getElementById('issueModal');
+  var ISSUE_ERRORS = {
+    issued_to: ['issueIssuedTo', 'errorIssueIssuedTo'],
+    due_date: ['issueDueDate', 'errorIssueDueDate']
+  };
+
+  issueModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    if (!button) { return; }
+    clearErrors(ISSUE_ERRORS);
+    document.getElementById('issueId').value = button.getAttribute('data-id') || '';
+    document.getElementById('issueTitle').textContent = button.getAttribute('data-title') || '';
+    document.getElementById('issueIssuedTo').value = '';
+    var due = new Date();
+    due.setDate(due.getDate() + 14);
+    var dueInput = document.getElementById('issueDueDate');
+    dueInput.value = due.toISOString().slice(0, 10);
+    dueInput.min = today();
+  });
+
+  document.getElementById('issueForm').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var id = +document.getElementById('issueId').value;
+    var data = {
+      issued_to: document.getElementById('issueIssuedTo').value.trim(),
+      due_date: document.getElementById('issueDueDate').value
+    };
+    var errors = validateIssue(data);
+    if (Object.keys(errors).length > 0) {
+      showErrors(ISSUE_ERRORS, errors);
+      return;
+    }
+    var book = books.filter(function (b) { return b.id === id; })[0];
+    if (!book || book.status !== 'available') {
+      showFlash('danger', 'This book is not available to issue.');
+    } else {
+      book.status = 'issued';
+      book.issued_to = data.issued_to;
+      book.due_date = data.due_date;
+      saveBooks(books);
+      showFlash('success', 'Book issued to ' + data.issued_to + ' — due back ' + formatDate(data.due_date) + '.');
+    }
+    render();
+    bootstrap.Modal.getInstance(issueModal).hide();
+  });
+
+  // ---------- Return ----------
+  function returnBook(id) {
+    var book = books.filter(function (b) { return b.id === id; })[0];
+    if (!book) {
+      showFlash('danger', 'Book not found.');
+    } else if (book.status !== 'issued') {
+      showFlash('danger', '"' + book.title + '" is already available — nothing to return.');
+    } else {
+      book.status = 'available';
+      book.issued_to = null;
+      book.due_date = null;
+      saveBooks(books);
+      showFlash('success', 'Book returned successfully: ' + book.title);
+    }
+    render();
+  }
+
+  // ---------- Delete ----------
+  var deleteModal = document.getElementById('deleteModal');
+  deleteModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    if (!button) { return; }
+    document.getElementById('deleteId').value = button.getAttribute('data-id') || '';
+    document.getElementById('deleteTitle').textContent = button.getAttribute('data-title') || '';
+  });
+
+  document.getElementById('deleteForm').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var id = +document.getElementById('deleteId').value;
+    var book = books.filter(function (b) { return b.id === id; })[0];
+    if (!book) {
+      showFlash('danger', 'Book not found.');
+    } else {
+      books = books.filter(function (b) { return b.id !== id; });
+      saveBooks(books);
+      showFlash('success', 'Book deleted successfully: ' + book.title);
+    }
+    render();
+    bootstrap.Modal.getInstance(deleteModal).hide();
+  });
+
+  render();
+})();
+
+</script>
+</body>
+</html>

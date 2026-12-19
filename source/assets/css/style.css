@@ -1,0 +1,293 @@
+/* ============================================================
+   Library Book Manager — custom styles (on top of Bootstrap 5)
+   Palette: deep navy #0F2340, warm orange #E85D04,
+   page background soft cream #FBF7F1, white cards.
+   Book titles use Merriweather (serif); everything else Inter.
+   ============================================================ */
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background-color: #FBF7F1;
+  color: #1E293B;
+}
+
+/* ---------- Top bar ---------- */
+.navbar {
+  background-color: #0F2340;
+}
+.navbar-brand {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: #E85D04;
+  color: #fff;
+}
+.navbar-text {
+  color: #B9C9E2 !important;
+  font-size: 0.85rem;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  background: linear-gradient(120deg, #0F2340 0%, #9A3412 100%);
+  color: #fff;
+  padding: 2.25rem 0;
+  margin-bottom: 1.5rem;
+}
+.hero-title {
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.hero-sub {
+  margin: 0.35rem 0 0;
+  color: #FDE8D7;
+  font-size: 1rem;
+}
+.btn-add {
+  font-weight: 700;
+  padding: 0.65rem 1.25rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+}
+.btn-add .plus {
+  font-size: 1.05rem;
+  line-height: 1;
+  margin-right: 0.2rem;
+}
+.btn-primary {
+  background-color: #E85D04;
+  border-color: #E85D04;
+}
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: #C2410C;
+  border-color: #C2410C;
+}
+.btn-outline-primary {
+  color: #C2410C;
+  border-color: #C2410C;
+}
+.btn-outline-primary:hover {
+  background-color: #C2410C;
+  border-color: #C2410C;
+  color: #fff;
+}
+
+/* ---------- Stat cards ---------- */
+.stats-row {
+  margin-bottom: 1.5rem;
+}
+.stat-card {
+  background: #fff;
+  border: 1px solid #F1E3D3;
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  box-shadow: 0 1px 3px rgba(15, 35, 64, 0.06);
+  height: 100%;
+}
+.stat-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748B;
+}
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #0F2340;
+  line-height: 1.2;
+  margin-top: 0.15rem;
+}
+.stat-value-available {
+  color: #15803D;
+}
+.stat-value-issued {
+  color: #B45309;
+}
+.stat-note {
+  font-size: 0.85rem;
+  color: #64748B;
+  margin-top: 0.15rem;
+}
+.stat-note-overdue {
+  color: #B91C1C;
+  font-weight: 600;
+}
+
+/* ---------- Books card / toolbar ---------- */
+.records-card {
+  border: 1px solid #F1E3D3;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(15, 35, 64, 0.06);
+}
+.toolbar {
+  margin-bottom: 1.25rem;
+}
+.toolbar .form-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748B;
+}
+.records-count {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+  color: #64748B;
+}
+
+/* ---------- Books table ---------- */
+.books-table {
+  margin-bottom: 0;
+  vertical-align: middle;
+}
+.books-table thead th {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748B;
+  border-bottom: 2px solid #F1E3D3;
+  white-space: nowrap;
+}
+.books-table tbody td {
+  border-bottom: 1px solid #F5EBDD;
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+}
+.book-title {
+  font-family: 'Merriweather', Georgia, serif;
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: #0F2340;
+}
+.book-isbn {
+  font-size: 0.8rem;
+  color: #94A3B8;
+  white-space: nowrap;
+}
+.book-author {
+  font-weight: 500;
+}
+.book-year {
+  color: #64748B;
+  white-space: nowrap;
+}
+
+/* Category badges */
+.badge-programming { background-color: #0F766E; color: #fff; }
+.badge-web         { background-color: #2563EB; color: #fff; }
+.badge-databases   { background-color: #7C3AED; color: #fff; }
+.badge-cs          { background-color: #0F2340; color: #fff; }
+.badge-fiction     { background-color: #DB2777; color: #fff; }
+.badge-other       { background-color: #64748B; color: #fff; }
+
+/* Status badges */
+.badge-available { background-color: #DCFCE7; color: #166534; }
+.badge-issued    { background-color: #FEF3C7; color: #92400E; }
+.badge-overdue   { background-color: #FEE2E2; color: #991B1B; }
+.status-detail {
+  display: block;
+  font-size: 0.82rem;
+  color: #64748B;
+  margin-top: 0.25rem;
+  white-space: nowrap;
+}
+.status-detail-overdue {
+  color: #B91C1C;
+  font-weight: 600;
+}
+
+/* Row actions */
+.book-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.book-actions form {
+  margin: 0;
+}
+
+/* ---------- Empty state ---------- */
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+}
+.empty-title {
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0F2340;
+  margin-bottom: 0.35rem;
+}
+.empty-text {
+  color: #64748B;
+  margin-bottom: 0;
+}
+
+/* ---------- Modal form ---------- */
+.modal-content {
+  border-radius: 14px;
+  border: none;
+}
+.modal-header {
+  border-bottom: 1px solid #F1E3D3;
+}
+.modal-title {
+  font-family: 'Merriweather', Georgia, serif;
+  font-weight: 900;
+  color: #0F2340;
+}
+.modal-footer {
+  border-top: 1px solid #F1E3D3;
+}
+.form-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.field-hint {
+  font-size: 0.82rem;
+  color: #94A3B8;
+  margin-top: 0.25rem;
+}
+
+/* ---------- Footer ---------- */
+.page-footer {
+  margin-top: 1.5rem;
+  font-size: 0.85rem;
+  color: #94A3B8;
+  text-align: center;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 575.98px) {
+  .hero-title {
+    font-size: 1.6rem;
+  }
+  .book-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
